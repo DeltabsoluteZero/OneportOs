@@ -298,6 +298,8 @@ fun SwitcherTab(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Pre-Flight Hardware Probe", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("Root (KernelSU/su): ${if (probe.rootGranted) "PASS" else "FAIL"}", fontSize = 12.sp, color = if (probe.rootGranted) MintAccent else CrimsonAccent)
+                Text("Kernel: ${probe.kernelVersion} • SELinux: ${probe.selinuxMode}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFD4D4D8))
+                Text("BinderFS: ${if (probe.hasBinderFs) "Detected" else "Legacy /dev/binder"}", fontSize = 11.sp, color = Color(0xFFA1A1AA))
                 Text("Battery: ${probe.batteryPct}% | Temp: ${probe.tempCelsius}°C", fontSize = 12.sp)
                 Text("Host Screen Lock: ${if (probe.screenLockEnabled) "SET" else "NONE"}", fontSize = 12.sp)
                 Row(
@@ -313,6 +315,10 @@ fun SwitcherTab(
 
         if (issues.isNotEmpty()) {
             Text("Blocked: ${issues.joinToString(" ")}", color = CrimsonAccent, fontSize = 12.sp)
+        }
+
+        if (system.mirrorUrl.isNotBlank()) {
+            Text("Mirror: ${system.mirrorUrl}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFA1A1AA))
         }
 
         Button(

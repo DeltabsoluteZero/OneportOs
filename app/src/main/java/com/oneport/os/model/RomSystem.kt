@@ -23,6 +23,7 @@ data class RomSystem(
     val badgeTone: BadgeTone,
     val warningNote: String,
     val testedDevices: List<String>,
+    val mirrorUrl: String = "",
     val status: InstallStatus = InstallStatus.AVAILABLE,
     val imagePath: String = "",
     val isCustom: Boolean = false
@@ -30,6 +31,9 @@ data class RomSystem(
 
 data class ProbeState(
     val rootGranted: Boolean = false,
+    val kernelVersion: String = "unknown",
+    val selinuxMode: String = "unknown",
+    val hasBinderFs: Boolean = false,
     val batteryPct: Int = 0,
     val tempCelsius: Float = 0f,
     val screenLockEnabled: Boolean = true,
@@ -49,6 +53,8 @@ data class ProbeState(
 }
 
 object DefaultCatalog {
+    const val DEFAULT_MIRROR_BASE = "https://github.com/DeltabsoluteZero/OneportOs/releases/download/images"
+
     val systems = listOf(
         RomSystem(
             id = "ztos-unofficial",
@@ -61,6 +67,7 @@ object DefaultCatalog {
             badgeTone = BadgeTone.AMBER,
             warningNote = "Unofficial community port of ztMETRO (Windows Phone 8.1 look & motion) on Arch Linux ARM. OpenGL C shell runs via host binder bridge; camera HAL and modem sleep may be unstable.",
             testedDevices = listOf("Galaxy S9 (starlte) base", "Unverified on S25/S26 GSI"),
+            mirrorUrl = "$DEFAULT_MIRROR_BASE/ztos-unofficial.img",
             status = InstallStatus.READY,
             imagePath = "/data/local/oneport/ztos-unofficial.img"
         ),
@@ -74,7 +81,8 @@ object DefaultCatalog {
             badgeText = "Not Recommended",
             badgeTone = BadgeTone.RED,
             warningNote = "NOT RECOMMENDED for phone screens. Full desktop compositor inside an Android container causes heavy RAM pressure, rapid battery drain, thermal throttling, and tiny touch targets unless docked to an external monitor.",
-            testedDevices = listOf("Desktop / DeX Mode Only")
+            testedDevices = listOf("Desktop / DeX Mode Only"),
+            mirrorUrl = "$DEFAULT_MIRROR_BASE/nothing-arch-desktop.img"
         ),
         RomSystem(
             id = "oneui-95-test",
@@ -86,7 +94,8 @@ object DefaultCatalog {
             badgeText = "No Device Test Yet",
             badgeTone = BadgeTone.PURPLE,
             warningNote = "NO DEVICE TESTED YET. Early experimental test build. SELinux contexts, RIL/modem, and Knox-adjacent bridges are completely unverified. Back up everything and disable screen lock before testing.",
-            testedDevices = listOf("None — Zero hardware reports")
+            testedDevices = listOf("None — Zero hardware reports"),
+            mirrorUrl = "$DEFAULT_MIRROR_BASE/oneui-95-test.img"
         ),
         RomSystem(
             id = "hyperos-3-gsi",
@@ -98,7 +107,8 @@ object DefaultCatalog {
             badgeText = "Addable Port",
             badgeTone = BadgeTone.MINT,
             warningNote = "Community MysticGSI container port. Supports guest-isolated PIN lock without touching host One UI encryption.",
-            testedDevices = listOf("S25 Ultra", "S26+", "Z Fold7")
+            testedDevices = listOf("S25 Ultra", "S26+", "Z Fold7"),
+            mirrorUrl = "$DEFAULT_MIRROR_BASE/hyperos-3-gsi.img"
         ),
         RomSystem(
             id = "plasma-mobile-gentoo",
@@ -110,7 +120,8 @@ object DefaultCatalog {
             badgeText = "Linux Mobile",
             badgeTone = BadgeTone.MINT,
             warningNote = "Lightweight Wayland mobile shell with native Linux terminal, Portage/Pacman tooling, and hardware-accelerated blur.",
-            testedDevices = listOf("Container Wayland Bridge")
+            testedDevices = listOf("Container Wayland Bridge"),
+            mirrorUrl = "$DEFAULT_MIRROR_BASE/plasma-mobile.img"
         ),
         RomSystem(
             id = "lineage-24-gsi",
@@ -122,7 +133,8 @@ object DefaultCatalog {
             badgeText = "Stable Base",
             badgeTone = BadgeTone.MINT,
             warningNote = "Minimal AOSP base derived from OneLineage session scripts. Fast boot and low thermal overhead.",
-            testedDevices = listOf("S25 Series", "S26 Series", "Fold6–8")
+            testedDevices = listOf("S25 Series", "S26 Series", "Fold6–8"),
+            mirrorUrl = "$DEFAULT_MIRROR_BASE/lineage-24-gsi.img"
         )
     )
 }

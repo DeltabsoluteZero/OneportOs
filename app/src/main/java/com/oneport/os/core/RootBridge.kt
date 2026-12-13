@@ -31,6 +31,12 @@ object RootBridge {
         val (exitCode, idOut) = runSuCommand("id -u")
         val rootOk = exitCode == 0 && idOut.trim() == "0"
 
+        val (_, unameOut) = runSuCommand("uname -r")
+        val kernelVer = if (unameOut.isNotBlank()) unameOut else (System.getProperty("os.version") ?: "unknown")
+
+        val (_, selinuxOut) = runSuCommand("getenforce 2>/dev/null || echo Unknown")
+        val hasBinderFs = File("/dev/binderfs").exists()
+
         val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: 75
         val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
@@ -46,6 +52,9 @@ object RootBridge {
 
         return ProbeState(
             rootGranted = rootOk,
+            kernelVersion = kernelVer,
+            selinuxMode = selinuxOut.ifBlank { "Unknown" },
+            hasBinderFs = hasBinderFs,
             batteryPct = batteryPct,
             tempCelsius = tempC,
             screenLockEnabled = screenLockSet,
@@ -62,6 +71,17 @@ object RootBridge {
         scriptFile.setExecutable(true)
 
         val (code, out) = runSuCommand("sh ${scriptFile.absolutePath} "$imagePath" "$osId"")
+        return (code == 0) to out
+    }
+
+    fun returnToHost(context: Context, osId: String): Pair<Boolean, String> {
+        val scriptFile = File(context.filesDir, "oneport-return.sh")
+        context.assets.open("scripts/oneport-return.sh").use { input ->
+            scriptFile.outputStream().use { output -> input.copyTo(output) }
+        }
+        scriptFile.setExecutable(true)
+
+        val (code, out) = runSuCommand("sh ${scriptFile.absolutePath} "$osId"")
         return (code == 0) to out
     }
 }
